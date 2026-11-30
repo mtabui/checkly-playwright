@@ -12,7 +12,7 @@ const config = defineConfig({
   */
   logicalId: 'checkly-playwright',
   /* The URL of this project's git repository, used to link checks to their source code */
-  // repoUrl: 'https://github.com/<owner>/<repo>',
+  repoUrl: 'https://github.com/mtabui/checkly-playwright',
   /* Sets default values for Checks */
   checks: {
     /* A default for how often your Check should run in minutes */
