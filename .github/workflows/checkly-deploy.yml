@@ -4,8 +4,8 @@ name: Deploy Checkly checks
 # To deploy automatically on every push to main, uncomment the push trigger below.
 on:
   workflow_dispatch:
-  # push:
-  #   branches: [main]
+  push:
+    branches: [main]
 
 jobs:
   deploy:
