@@ -1,8 +1,9 @@
 name: Deploy Checkly checks
 
+# Manual only: run from the Actions tab with "Run workflow".
+# To deploy automatically on every push to main, uncomment the push trigger below.
 on:
-  workflow_dispatch:   # manual only: Actions tab → "Run workflow"
-  # To deploy on every push to main, uncomment:
+  workflow_dispatch:
   # push:
   #   branches: [main]
 
@@ -10,13 +11,24 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
+      # Repository secrets (Settings > Secrets and variables > Actions). See README "CI/CD".
+      # CHECKLY_API_KEY is a Checkly API key (User settings > API keys),
+      # NOT the bearer token used by the API checks (that is API_TOKEN, stored in Checkly).
       CHECKLY_API_KEY: ${{ secrets.CHECKLY_API_KEY }}
       CHECKLY_ACCOUNT_ID: ${{ secrets.CHECKLY_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
-      - run: npx checkly test
-      - run: npx checkly deploy --force
+          cache: npm
+
+      - name: Install exact dependency versions
+        run: npm ci
+
+      - name: Run all checks once on Checkly
+        run: npx checkly test
+
+      - name: Deploy checks
+        run: npx checkly deploy --force

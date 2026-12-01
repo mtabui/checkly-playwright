@@ -64,9 +64,26 @@ createApiChecks(
   { frequency: Frequency.EVERY_15M },
 )
 ```
+CI/CD (optional)
 
-## CI/CD (optional)
+.github/workflows/checkly-deploy.yml tests and deploys the checks from GitHub Actions. It only runs manually (Actions → Deploy Checkly checks → Run workflow). To deploy on every push to main, uncomment the push trigger.
 
-`.github/workflows/checkly-deploy.yml` deploys the checks from GitHub Actions. It only runs manually
-by default. To deploy on every push to `main`, uncomment the `push` trigger and add
-`CHECKLY_API_KEY` and `CHECKLY_ACCOUNT_ID` as repository secrets.
+The workflow needs two values from Checkly, saved as secrets in your GitHub repository.
+
+1. Get the values in Checkly
+
+Value	Where to find it in Checkly
+API key	User settings → API keys → Create API key. Copy it immediately; it is only shown once.
+Account ID	Account settings → General, or run npx checkly whoami.
+
+2. Add them as secrets in GitHub
+
+In your GitHub repository, go to Settings → Secrets and variables → Actions → New repository secret and create:
+
+GitHub secret name	Value
+CHECKLY_API_KEY	the Checkly API key from step 1
+CHECKLY_ACCOUNT_ID	the Checkly account ID from step 1
+
+CHECKLY_API_KEY lets the CLI sign in to your Checkly account. It is not the bearer token the API checks send to your endpoints; that one is API_TOKEN and stays in Checkly's environment variables (see Setup).
+
+For production pipelines, prefer a service API key (Account settings → Service API keys, Starter plan and above). It belongs to the account, so deploys keep working if the person who created a user key leaves.
