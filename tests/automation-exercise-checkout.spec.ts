@@ -25,7 +25,7 @@ test('add Blue Top to cart and reach signup at checkout', async ({ page }) => {
   // Assertions need () and await, otherwise they never run
   await expect(searchBar).toBeVisible();
 
-  // The "Add to cart" button is revealed on hover over the product card
+  // Hovering shows an overlay that covers the original button; click the overlay's "Add to cart"
   const blueTopCard = page.locator('.product-image-wrapper')
     .filter({ has: page.locator('[data-product-id="1"]') });
   await blueTopCard.hover();
