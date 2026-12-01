@@ -1,73 +1,66 @@
 # checkly-playwright
 
-Synthetic monitoring for this project, managed as code with the [Checkly CLI](https://www.checklyhq.com/docs/cli/).
+Synthetic monitoring managed as code with the [Checkly CLI](https://www.checklyhq.com/docs/cli/).
 
 ## What gets deployed
 
-| Check | Source | Group | Schedule |
+| Check | Defined in | Group | Schedule |
 |---|---|---|---|
 | **E2E Playwright tests** (Playwright Check Suite) | every `*.spec.ts` in `tests/` | E2E Playwright tests | every 10 min, us-east-1 + eu-central-1, Chromium |
-| **User profile API checks** (one per entry) | `__checks__/api/users.json` | Dynamic API checks | every 5 min, us-east-1 |
+| **API checks**, one per entry | `__checks__/api/users.json` | Dynamic API checks | every 5 min, us-east-1 |
 
-Any failing check sends an email alert (first failed run, after retries).
-
-## Project layout
+A failing check sends an email alert on the first failed run (after retries). The address is set in `__checks__/alert-channels.check.ts`.
 
 ```
-tests/                          # all Playwright tests (picked up automatically)
-  automation-exercise-checkout.spec.ts
-  pokeapi-pikachu-type.spec.ts
+tests/                    Playwright tests
 __checks__/
-  groups.check.ts               # the two check groups + alerting
-  alert-channels.check.ts       # email alert channel
-  api/
-    users.json                  # API targets
-    dynamic-api.check.ts        # creates one API check per target
-  utils/
-    create-api-checks.ts        # reusable createApiChecks() function
-checkly.config.ts               # Checkly project config
-playwright.config.ts            # Playwright config used by the check suite
+  groups.check.ts         check groups and alerting
+  alert-channels.check.ts email alert channel
+  api/                    API targets (users.json) and the check file that reads them
+  utils/                  reusable createApiChecks() function
+checkly.config.ts         Checkly project config
+playwright.config.ts      Playwright config used by the check suite
 ```
 
 ## Setup
 
 ```bash
-npm install
+npm ci              # installs the exact versions in package-lock.json
 npx checkly login
 ```
 
-The API checks need an auth token. It is stored in Checkly as a secret and is never committed to this repo. To add your auth token run the command below, making sure to replace `<token>` with your token:
+Store the API auth token in Checkly as a secret. Use the token value only, without `Bearer `:
 
 ```bash
 npx checkly env add API_TOKEN <token> --secret
 ```
 
-Use only the token value (no `Bearer ` prefix); the check adds it in the header.
+The token is never committed to this repo; checks reference it as `{{API_TOKEN}}`.
 
 ## Usage
 
-```bash
-npm run pw:test                 # run the Playwright tests locally (Chromium)
-npm run checkly:test            # run all checks once on Checkly infrastructure
-npm run checkly:deploy:preview  # show what a deploy would change
-npm run checkly:deploy          # deploy checks as scheduled monitors
-```
+| Command | What it does |
+|---|---|
+| `npm run pw:test` | Run the Playwright tests locally (Chromium) |
+| `npm run checkly:test` | Run all checks once on Checkly and record a test session |
+| `npm run checkly:deploy:preview` | Show what a deploy would change |
+| `npm run checkly:deploy` | Deploy the checks as scheduled monitors |
 
-### Add a Playwright test
+These scripts are optional shortcuts; `npx playwright test` and `npx checkly <command>` work the same way.
 
-Create a `*.spec.ts` file in `tests/` and deploy. The check suite picks it up automatically.
+## Adding checks
 
-### Add an API target
+**Playwright test:** add a `*.spec.ts` file to `tests/` and deploy. The check suite picks it up automatically.
 
-Add an entry to `__checks__/api/users.json` with `id`, `name` and `profile_url`, then deploy.
+**API target:** add an entry with `id`, `name` and `profile_url` to `__checks__/api/users.json` and deploy.
 
-To monitor a different list, create another JSON file and map it to `{ id, name, url }`:
+**Another list of endpoints:** create a JSON file, map its entries to `{ id, name, url }`, and call the helper. Overrides such as frequency are optional:
 
 ```ts
 createApiChecks(
   otherData.items.map((i) => ({ id: i.id, name: i.name, url: i.endpoint })),
   apiGroup,
   'other-prefix',
-  { frequency: Frequency.EVERY_15M }, // optional overrides
+  { frequency: Frequency.EVERY_15M },
 )
 ```
