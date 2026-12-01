@@ -1,5 +1,6 @@
 import {
   ApiCheck,
+  ApiCheckProps,
   AssertionBuilder,
   CheckGroupV2,
   Frequency,
@@ -9,7 +10,7 @@ import {
 export interface ApiTarget {
   id: number | string
   name: string
-  profile_url: string
+  url: string
 }
 
 /**
@@ -17,11 +18,13 @@ export interface ApiTarget {
  * - 200 status code
  * - response id matches target.id
  * - response name matches target.name
+ * Pass `overrides` to change defaults like frequency or locations.
  */
 export function createApiChecks(
   targets: ApiTarget[],
   group: CheckGroupV2,
   idPrefix = 'api',
+  overrides: Partial<Omit<ApiCheckProps, 'request' | 'group' | 'name'>> = {},
 ) {
   return targets.map((target) =>
     new ApiCheck(`${idPrefix}-${target.id}`, {
@@ -38,9 +41,10 @@ export function createApiChecks(
       }),
       maxResponseTime: 20000,
       degradedResponseTime: 5000,
+      ...overrides,
       request: {
         method: 'GET',
-        url: target.profile_url,
+        url: target.url,
         headers: [{ key: 'Authorization', value: 'Bearer {{API_TOKEN}}' }],
         assertions: [
           AssertionBuilder.statusCode().equals(200),

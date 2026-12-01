@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "Checkly monitoring as code: Playwright Check Suite + JSON-driven API checks",
   "scripts": {
-    "test": "playwright test --project=chromium",
+    "pw:test": "playwright test --project=chromium",
     "checkly:test": "checkly test",
-    "deploy:preview": "checkly deploy --preview",
-    "deploy": "checkly deploy"
+    "checkly:deploy:preview": "checkly deploy --preview",
+    "checkly:deploy": "checkly deploy"
   },
   "keywords": [],
   "type": "commonjs",

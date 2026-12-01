@@ -36,7 +36,7 @@ npm install
 npx checkly login
 ```
 
-The API checks need an auth token. It is stored in Checkly as a secret and is never committed to this repo:
+The API checks need an auth token. It is stored in Checkly as a secret and is never committed to this repo. To add your auth token run the command below, making sure to replace `<token>` with your token:
 
 ```bash
 npx checkly env add API_TOKEN <token> --secret
@@ -47,10 +47,10 @@ Use only the token value (no `Bearer ` prefix); the check adds it in the header.
 ## Usage
 
 ```bash
-npm test                  # run the Playwright tests locally (Chromium)
-npm run checkly:test      # run all checks once on Checkly infrastructure
-npm run deploy:preview    # show what a deploy would change
-npm run deploy            # deploy checks as scheduled monitors
+npm run pw:test                 # run the Playwright tests locally (Chromium)
+npm run checkly:test            # run all checks once on Checkly infrastructure
+npm run checkly:deploy:preview  # show what a deploy would change
+npm run checkly:deploy          # deploy checks as scheduled monitors
 ```
 
 ### Add a Playwright test
