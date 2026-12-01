@@ -59,8 +59,15 @@ Create a `*.spec.ts` file in `tests/` and deploy. The check suite picks it up au
 
 ### Add an API target
 
-Add an entry to `__checks__/api/users.json` with `id`, `name` and `profile_url`, then deploy. To monitor a different list, create another JSON file and call:
+Add an entry to `__checks__/api/users.json` with `id`, `name` and `profile_url`, then deploy.
+
+To monitor a different list, create another JSON file and map it to `{ id, name, url }`:
 
 ```ts
-createApiChecks(otherData.items, apiGroup, 'other-prefix')
+createApiChecks(
+  otherData.items.map((i) => ({ id: i.id, name: i.name, url: i.endpoint })),
+  apiGroup,
+  'other-prefix',
+  { frequency: Frequency.EVERY_15M }, // optional overrides
+)
 ```
