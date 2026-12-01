@@ -64,3 +64,9 @@ createApiChecks(
   { frequency: Frequency.EVERY_15M },
 )
 ```
+
+## CI/CD (optional)
+
+`.github/workflows/checkly-deploy.yml` deploys the checks from GitHub Actions. It only runs manually
+by default. To deploy on every push to `main`, uncomment the `push` trigger and add
+`CHECKLY_API_KEY` and `CHECKLY_ACCOUNT_ID` as repository secrets.

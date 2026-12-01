@@ -1,0 +1,22 @@
+name: Deploy Checkly checks
+
+on:
+  workflow_dispatch:   # manual only: Actions tab → "Run workflow"
+  # To deploy on every push to main, uncomment:
+  # push:
+  #   branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CHECKLY_API_KEY: ${{ secrets.CHECKLY_API_KEY }}
+      CHECKLY_ACCOUNT_ID: ${{ secrets.CHECKLY_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx checkly test
+      - run: npx checkly deploy --force
