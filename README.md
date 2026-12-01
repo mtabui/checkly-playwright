@@ -64,26 +64,29 @@ createApiChecks(
   { frequency: Frequency.EVERY_15M },
 )
 ```
-CI/CD (optional)
 
-.github/workflows/checkly-deploy.yml tests and deploys the checks from GitHub Actions. It only runs manually (Actions → Deploy Checkly checks → Run workflow). To deploy on every push to main, uncomment the push trigger.
+## CI/CD (optional)
 
-The workflow needs two values from Checkly, saved as secrets in your GitHub repository.
+`.github/workflows/checkly-deploy.yml` tests and deploys the checks from GitHub Actions. It only runs manually (**Actions → Deploy Checkly checks → Run workflow**). To deploy on every push to `main`, uncomment the `push` trigger.
 
-1. Get the values in Checkly
+The workflow needs two values from **Checkly**, saved as secrets in your **GitHub** repository.
 
-Value	Where to find it in Checkly
-API key	User settings → API keys → Create API key. Copy it immediately; it is only shown once.
-Account ID	Account settings → General, or run npx checkly whoami.
+**1. Get the values in Checkly**
 
-2. Add them as secrets in GitHub
+| Value | Where to find it in Checkly |
+|---|---|
+| API key | **User settings → API keys → Create API key**. Copy it immediately; it is only shown once. |
+| Account ID | **Account settings → General**, or run `npx checkly whoami`. |
 
-In your GitHub repository, go to Settings → Secrets and variables → Actions → New repository secret and create:
+**2. Add them as secrets in GitHub**
 
-GitHub secret name	Value
-CHECKLY_API_KEY	the Checkly API key from step 1
-CHECKLY_ACCOUNT_ID	the Checkly account ID from step 1
+In your GitHub repository, go to **Settings → Secrets and variables → Actions → New repository secret** and create:
 
-CHECKLY_API_KEY lets the CLI sign in to your Checkly account. It is not the bearer token the API checks send to your endpoints; that one is API_TOKEN and stays in Checkly's environment variables (see Setup).
+| GitHub secret name | Value |
+|---|---|
+| `CHECKLY_API_KEY` | the Checkly API key from step 1 |
+| `CHECKLY_ACCOUNT_ID` | the Checkly account ID from step 1 |
 
-For production pipelines, prefer a service API key (Account settings → Service API keys, Starter plan and above). It belongs to the account, so deploys keep working if the person who created a user key leaves.
+`CHECKLY_API_KEY` lets the CLI sign in to your Checkly account. It is **not** the bearer token the API checks send to your endpoints; that one is `API_TOKEN` and stays in Checkly's environment variables (see Setup).
+
+For production pipelines, prefer a **service API key** (Account settings → Service API keys, Starter plan and above). It belongs to the account, so deploys keep working if the person who created a user key leaves.
