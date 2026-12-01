@@ -18,7 +18,7 @@ export const apiGroup = new CheckGroupV2('api-group', {
   activated: true,
   muted: false,
   locations: ['us-east-1', 'eu-central-1'],
-  tags: ['api', 'ci-deploy-test'],
+  tags: ['api'],
   alertChannels: [emailAlert],
   alertEscalationPolicy: alertOnFirstFailure,
 })
